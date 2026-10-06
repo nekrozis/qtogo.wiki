@@ -19,9 +19,12 @@ requests that implement it link back here rather than repeating the argument.
 
 ## Still to be decided
 
-These need a record before the code that depends on them lands:
+These are not settled yet, and the code that depends on them waits for a record:
 
-- the CLI command tree and its parser;
 - the archive cache: key, location and prune semantics;
 - transport security and mirror trust;
 - the official installer interfaces and where credentials come from.
+
+The CLI command tree and its parser were settled while the front end was written
+— a standard-library tree, parsing kept replaceable — so they are no longer open;
+a record is still owed for that decision.

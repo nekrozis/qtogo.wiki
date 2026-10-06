@@ -43,9 +43,12 @@ func (v Version) String() string // returns Raw
   Qt's own directory names say things like `5.9` and `5.12`. Two versions with the
   same numbers compare equal even when their `Raw` differs (`5.9` and `5.9.0`).
 - **`Compare` is the only ordering API**; `==` is not. It compares the numbers,
-  then the suffix, with an empty suffix newest, so `6.9.0-beta1 < 6.9.0`. Two
-  non-empty suffixes compare as strings, which is deterministic and, for Qt's
-  zero-padded build stamps, also correct.
+  then the suffix, with an empty suffix newest, so `6.9.0-beta1 < 6.9.0`.
+  **Non-empty suffixes are compared lexically, not semantically:** the ordering is
+  deterministic rather than a SemVer-style prerelease ordering, so `beta10` sorts
+  before `beta2`. That is intended — Qt's suffixes are build stamps and markers,
+  not a prerelease grammar — and a future implementation must not "fix" it into
+  one.
 - `Version` holds only comparable fields, so it is usable as a map key.
 
 ### 2. Version ranges are half-open

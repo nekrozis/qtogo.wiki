@@ -47,7 +47,9 @@ fields, unusual ordering, extra metadata.
    version. Core discovery and parse tests must not depend on it: its job is to
    catch regressions on real-world shapes, not to define our contract.
 
-3. **Target proportion: about 90% project-owned, 10% upstream.**
+3. **The corpus is predominantly project-owned**, with roughly 90/10 as a
+   maintenance guideline rather than a test requirement: the mix is not something
+   to tune a suite towards, so a drift to 94/6 or 85/15 is not a problem to fix.
 
 4. **Fixtures never contain real URLs.** A fixture identifies a layout, or is
    served from a fake repository root, so a test is offline by construction and

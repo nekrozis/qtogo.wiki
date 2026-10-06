@@ -63,6 +63,11 @@ exit code, a stable machine code and a phase. An error that did not come from
 that type is reported as internal, which is a signal to fix the taxonomy rather
 than to guess.
 
+**`*errs.Error` is the canonical implementation of `CodedError`**; other
+implementations are not part of the public error taxonomy. A second type that
+reports its own exit code would put the mapping in two places, which is exactly
+what this decision exists to prevent.
+
 ### 3. The JSON failure document
 
 Written to stderr, always the same shape:
@@ -77,6 +82,10 @@ Written to stderr, always the same shape:
   determined by scanning the raw command line.
 - Text mode is for people: `Error: <message>` plus a `hint:` line when there is
   a suggestion.
+
+**This document is the JSON representation of a failure only.** Successful
+command output has its own contract, defined by the command that produces it —
+this envelope is not a wrapper every `--json` document has to fit inside.
 
 ### 4. Panics
 
