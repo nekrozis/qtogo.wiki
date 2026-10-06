@@ -12,8 +12,10 @@ they are fixed before the code that produces them exists.
 Two things make this more than a pile of structs:
 
 - **A version is two things at once.** Qt's repository paths are the authority on
-  what exists, so the exact string has to survive. Rules, ranges and comparisons
-  need numbers. Normalising eagerly loses the string a URL is built from.
+  what exists, so the representation a version was discovered in has to survive.
+  Rules, ranges and comparisons need numbers. Normalising eagerly loses that
+  representation: a directory token like `6110` becomes `6.11.0`, and the token
+  that named the directory is gone.
 - **Rules need a frozen range semantics.** Relocation and packaging rules are
   written as "from version X" and "up to version Y"; if the boundary means
   different things in different files, every rule becomes suspect.
@@ -24,9 +26,9 @@ Two things make this more than a pile of structs:
 
 ```go
 type Version struct {
-    Raw                 string // exactly as discovered; never recomputed
+    Raw                 string // the representation it was discovered in; never recomputed
     Major, Minor, Patch int
-    Suffix              string // everything after the numbers, verbatim
+    Suffix              string // a marker such as "-preview"; ordering uses it, Raw may not contain it
 }
 
 func ParseVersion(raw string) (Version, error)
@@ -36,19 +38,30 @@ func (v Version) String() string // returns Raw
 
 - **Raw is preserved** even though a three-number struct would be simpler. Qt's
   strings carry more than a number: a package version is
-  `5.15.2-0-202011130601`, a directory may say `5.9`, and preview builds carry a
-  marker. A URL, a directory name and a log line are built from the string, not
-  from a re-rendered one.
+  `5.15.2-0-202011130601`, a directory may say `5.9`, and a preview build carries a
+  marker.
+- **Raw is the representation of the source the version was discovered in. It is
+  not a path segment and not necessarily a human-readable version number.** A
+  version found in a directory name keeps that directory's own spelling
+  (`qt6_6110` gives `Raw: "6110"`, `Major: 6`, `Minor: 11`), and the numbers are
+  decoded from it by the repository layout, not by `Version`. Rebuilding a
+  repository path from a version is the layout layer's job; it must go through the
+  layout, never through a re-render of the numeric fields.
+- **Raw does not have to contain Suffix.** A directory token whose extension marks
+  a preview keeps the token in `Raw` (`515`) and the marker in `Suffix`
+  (`-preview`), because the marker is in the directory's extension, not in the
+  token. `ParseVersion` produces a `Raw` that does contain its suffix; a layout
+  parser's `Raw` may not. Only `Compare` reads `Suffix`.
 - **`ParseVersion` accepts one to three numbers**, zero-filling the rest, because
   Qt's own directory names say things like `5.9` and `5.12`. Two versions with the
   same numbers compare equal even when their `Raw` differs (`5.9` and `5.9.0`).
 - **`Compare` is the only ordering API**; `==` is not. It compares the numbers,
-  then the suffix, with an empty suffix newest, so `6.9.0-beta1 < 6.9.0`.
-  **Non-empty suffixes are compared lexically, not semantically:** the ordering is
-  deterministic rather than a SemVer-style prerelease ordering, so `beta10` sorts
-  before `beta2`. That is intended — Qt's suffixes are build stamps and markers,
-  not a prerelease grammar — and a future implementation must not "fix" it into
-  one.
+  then the suffix, with an empty suffix newest, so `6.9.0-beta1 < 6.9.0` and a
+  preview directory sorts before its release. **Non-empty suffixes are compared
+  lexically, not semantically:** the ordering is deterministic rather than a
+  SemVer-style prerelease ordering, so `beta10` sorts before `beta2`. That is
+  intended — Qt's suffixes are build stamps and markers, not a prerelease grammar —
+  and a future implementation must not "fix" it into one.
 - `Version` holds only comparable fields, so it is usable as a map key.
 
 ### 2. Version ranges are half-open
@@ -130,10 +143,18 @@ HTTP or the filesystem. Producers depend on it, never the reverse. That is what
 keeps Qt's repository layout — an external protocol that changes — from shaping
 the domain types.
 
+The layout layer sits between the model and the repository: it decodes a
+directory token into a `Version` (`ParseVersionDirectory`) and is the only place
+that spells a version back into a path. `Version` itself never learns the `qt6_`
+prefix, because tomorrow a different repository spells versions differently and
+the domain type must not carry that.
+
 ## Consequences
 
-- Callers that need a URL use `Version.Raw`; callers that need ordering use
-  `Compare`. Neither can accidentally do the other's job.
+- Callers that need ordering use `Compare`; callers that need a repository path go
+  through the layout layer, which is the only thing that knows how a repository
+  spells a version. A version's `Raw` records where it came from, not where it
+  goes.
 - Rules are written as half-open ranges; a rule that means to include its upper
   bound has to say so.
 - Three types describe versions (`Version`, `VersionSpec`, `VersionRange`) where
