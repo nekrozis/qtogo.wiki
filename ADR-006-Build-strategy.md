@@ -41,14 +41,19 @@ accident:
    every architecture: a per-architecture table would be a second thing to keep current
    for no stated gain.
 
-   With the toolchain as it stands the number is not what makes the binary portable.
-   The linker produces a **static** binary — measured, not assumed: it has no
-   interpreter and no needed libraries — so it needs no glibc at all and starts on
-   distributions far older than the floor, which is why running it under `centos:7`
-   turned out to succeed rather than fail. The floor is a bound on what the C side may
-   require, and it becomes load-bearing the day the linking stops being static. So CI
-   checks both halves rather than assuming either: that the binary requires no glibc
-   newer than the floor, and that it starts inside `debian:11` and `ubuntu:22.04`.
+   The number is not what makes the binary portable today, and the reason is not which
+   compiler: the same sources built with the system gcc come out **byte-identical**,
+   both statically linked, with no interpreter and no needed libraries. What makes them
+   so is that nothing in the cgo objects references a libc symbol — the SDK's own
+   allocator is unreachable and dropped, and the rest is satisfied by Go's runtime — so
+   the linker has no shared library to record.
+
+   The floor is therefore a bound on what the C side may require, and it becomes
+   load-bearing the day some C source does reach for libc: a future SDK, or an option
+   that calls one. CI checks the outcome rather than the mechanism — no glibc
+   requirement newer than the floor, and the binary starting inside `debian:11` and
+   `ubuntu:22.04`. (`centos:7` stood in the first draft as the case that had to fail;
+   it ran, which is what prompted looking.)
 
 5. **A race build is the one exception.** `-race` drops the compiler it would otherwise
    use and leaves it to the host, because the detector needs tsan and zig does not
