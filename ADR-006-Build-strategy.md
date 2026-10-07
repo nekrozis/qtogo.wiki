@@ -71,8 +71,9 @@ accident:
   documented in one place. The driver is ordinary code: it is linted, tested, and
   fails with the exit status of the tool it ran.
 - The Linux floor is a constant to keep: when Debian's oldoldstable moves, the floor
-  moves with it. Today it is inert, because the binary is static; the check that reads
-  the binary's glibc requirement is what will say so when it stops being.
+  moves with it. Today it is inert — no cgo object references a libc symbol, so the
+  binary is static — and the check that reads the binary's glibc requirement is what
+  will say so when that stops being true.
 - A race build and a release build are compiled by different C compilers. That is
   deliberate and only affects what the detector sees, not what ships.
 - The floor is a promise about *starting*, not about behaviour: the binary still needs
