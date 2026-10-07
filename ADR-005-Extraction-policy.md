@@ -72,10 +72,7 @@
    the extractor's rule as "wherever it ends up is safe" instead of "an entry is a
    legal relative path". Nothing is given up for the stricter rule: in the real
    archives measured above, **none** of the Linux 42 or the macOS 44 targets holds
-   `..`, and none is absolute. (Decided 2026-10-07; the change accompanying this
-   record predates it and still resolves the target, refusing only an escaping one.
-   Tightening it is the next change, and the fixtures gain a case that escapes by
-   normalisation then.)
+   `..`, and none is absolute.
 
    On Windows a link entry is refused outright: whether Windows will create one
    depends on a machine setting, so the same archive would yield different trees on
