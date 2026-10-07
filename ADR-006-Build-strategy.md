@@ -36,13 +36,19 @@ accident:
    than one installation per platform.
 
 4. **On Linux the glibc to build against is named: 2.31.** That is Debian
-   oldoldstable, while Debian 13 is stable, so the promise is that a published binary
-   starts on Debian oldoldstable and anything newer, rather than on nothing older than
-   the machine that built it. It is one number for every architecture: a
-   per-architecture table would be a second thing to keep current for no stated gain.
-   CI builds once and runs the result inside `debian:11`, `ubuntu:22.04` and
-   `centos:7` — at the floor, above it, and below it — so the number is checked rather
-   than asserted.
+   oldoldstable, while Debian 13 is stable, so nothing the binary needs may be newer
+   than the oldest distribution this project means to support. It is one number for
+   every architecture: a per-architecture table would be a second thing to keep current
+   for no stated gain.
+
+   With the toolchain as it stands the number is not what makes the binary portable.
+   The linker produces a **static** binary — measured, not assumed: it has no
+   interpreter and no needed libraries — so it needs no glibc at all and starts on
+   distributions far older than the floor, which is why running it under `centos:7`
+   turned out to succeed rather than fail. The floor is a bound on what the C side may
+   require, and it becomes load-bearing the day the linking stops being static. So CI
+   checks both halves rather than assuming either: that the binary requires no glibc
+   newer than the floor, and that it starts inside `debian:11` and `ubuntu:22.04`.
 
 5. **A race build is the one exception.** `-race` drops the compiler it would otherwise
    use and leaves it to the host, because the detector needs tsan and zig does not
@@ -60,7 +66,8 @@ accident:
   documented in one place. The driver is ordinary code: it is linted, tested, and
   fails with the exit status of the tool it ran.
 - The Linux floor is a constant to keep: when Debian's oldoldstable moves, the floor
-  moves with it and CI's floor job is what says whether it still holds.
+  moves with it. Today it is inert, because the binary is static; the check that reads
+  the binary's glibc requirement is what will say so when it stops being.
 - A race build and a release build are compiled by different C compilers. That is
   deliberate and only affects what the detector sees, not what ships.
 - The floor is a promise about *starting*, not about behaviour: the binary still needs
