@@ -24,7 +24,10 @@
   | Linux (`gcc_64`) | `qtbase-Linux-RHEL_7_6-GCC-Linux-RHEL_7_6-X86_64.7z` | 3861 | **42** |
 
   A macOS framework bundle cannot be represented without its links, and neither
-  macOS nor Linux needs a privilege to create one.
+  macOS nor Linux needs a privilege to create one. Every one of those targets is a
+  plain relative path — the Linux 42 are single names (`libQt5Core.so.5.15.2`) and
+  the macOS 44 are `Versions/Current/...` or `5`; none of the 86 holds a `..`
+  segment and none is absolute.
 - The decoder already enforces a memory budget when the archive is opened, and the
   per-item attribute word is now surfaced to Go: DOS attributes in the low 16 bits,
   and a Unix `st_mode` in the high 16, present only when the extension bit (`0x8000`)
@@ -59,15 +62,26 @@
    always make one.** Refusing links breaks a Linux or macOS install; writing them
    as ordinary files produces a file whose contents are a path, which fails later in
    a way that is hard to read. Links are made *after* every file and directory, so a
-   link the archive made can never be the path a later entry is written through. A
-   target is resolved segment by segment from the link's own directory and has to
-   stay inside the destination; an absolute target, or one that climbs out, is
-   refused. On Windows a link entry is refused outright: whether Windows will create
-   one depends on a machine setting, so the same archive would yield different trees
-   on different machines, and the supported Windows archives contain none. Should
-   that ever be relaxed, it follows the pattern already used for the pre-5.14
-   relocation hard error: an explicit switch, a forced warning, and a line in the
-   manifest.
+   link the archive made can never be the path a later entry is written through.
+
+   **A target is held to the same rule as a name: it is a plain relative path, or it
+   is refused.** An absolute or drive-qualified target is refused, and so is a target
+   holding a `.` or `..` segment. Resolving the target and refusing it only when it
+   lands outside the root — the weaker rule — accepts two spellings (`foo/../bar` and
+   `bar`) for one location, which is how an entry collision is created, and it leaves
+   the extractor's rule as "wherever it ends up is safe" instead of "an entry is a
+   legal relative path". Nothing is given up for the stricter rule: in the real
+   archives measured above, **none** of the Linux 42 or the macOS 44 targets holds
+   `..`, and none is absolute. (Decided 2026-10-07; the change accompanying this
+   record predates it and still resolves the target, refusing only an escaping one.
+   Tightening it is the next change, and the fixtures gain a case that escapes by
+   normalisation then.)
+
+   On Windows a link entry is refused outright: whether Windows will create one
+   depends on a machine setting, so the same archive would yield different trees on
+   different machines, and the supported Windows archives contain none. Should that
+   ever be relaxed, it follows the pattern already used for the pre-5.14 relocation
+   hard error: an explicit switch, a forced warning, and a line in the manifest.
 
 5. **Limits are read from the metadata before a byte is decoded, and cancellation
    is checked between entries.** Entry count, total decoded bytes, per-entry bytes
@@ -92,8 +106,9 @@
   does, so the cost is a refusal path that is never taken in practice.
 - Directory modes are applied last, so an archive that marks a directory unwritable
   still extracts.
-- A name that steps up but resolves inside the destination is accepted; the rule is
-  where the target lands, not what it looks like.
+- A name is a legal relative path or it is refused, and a link target answers to the
+  same rule: two spellings never reach one location, so an archive cannot make two
+  entries collide on one path.
 
 ## Comparison with the reference implementation
 

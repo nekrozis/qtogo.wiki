@@ -32,8 +32,8 @@ such contract; this project needs one.
   cannot promise "a developer made a mistake": resource exhaustion, an
   unexpected state from a dependency, or an unforeseen failure all land here.
   What it does promise is that the failure did not fit any other category.
-- **3 and 4 are deliberately separate.** Without them, a typo and an outage look
-  the same, and a caller cannot choose between "suggest a version" and "retry".
+- **3 and 4 stay separate.** Otherwise a typo and an outage look the same, and a
+  caller cannot choose between "suggest a version" and "retry".
   A request that the server answers with "no such package" is 3; anything where
   we could not learn whether the package exists is 4.
 - **5 is integrity *or* security**: a checksum that does not match, a signature
