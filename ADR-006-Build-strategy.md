@@ -50,10 +50,17 @@ accident:
 
    The floor is therefore a bound on what the C side may require, and it becomes
    load-bearing the day some C source does reach for libc: a future SDK, or an option
-   that calls one. CI checks the outcome rather than the mechanism — no glibc
-   requirement newer than the floor, and the binary starting inside `debian:11` and
-   `ubuntu:22.04`. (`centos:7` stood in the first draft as the case that had to fail;
+   that calls one. (`centos:7` stood in the first draft as the case that had to fail;
    it ran, which is what prompted looking.)
+
+   What watches this is its own workflow rather than a job in the ordinary one. It
+   builds a Linux binary and starts it in two containers — the slowest thing the
+   repository does — and it guards one promise rather than the code in general, so
+   running it on every change would trade minutes for nothing. It runs when a thing
+   that could change the promise moves: the driver, the toolchain it installs, the
+   vendored C. It runs on demand too, and that is what a release does before it
+   publishes a Linux binary: the check is a gate in front of the risky step, not a tax
+   on every commit.
 
 5. **A race build is the one exception.** `-race` drops the compiler it would otherwise
    use and leaves it to the host, because the detector needs tsan and zig does not
