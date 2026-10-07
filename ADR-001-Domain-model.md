@@ -145,7 +145,9 @@ the domain types.
 
 The repository-facing layer owns the layout rules: it decodes a directory token
 into a `Version` (`ParseVersionDirectory`) and is the only place that spells a
-version back into a path. `Version` itself never learns the `qt6_` prefix, because
+version back into a directory segment (ADR-004). Composing a full path from
+segments — deciding which nesting a repository uses — is discovery's job, not a
+property of the version. `Version` itself never learns the `qt6_` prefix, because
 tomorrow a different repository spells versions differently and the domain type
 must not carry that.
 
