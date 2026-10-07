@@ -55,15 +55,28 @@ corpus page, so this record does not have to be reopened when the sample grows.
    encoding fails. The guarantee is one-way: names the encoder produces always decode
    back.
 
-5. **The decoder accepts only the shapes the corpus shows.** A token whose digits
-   can be split more than one way — `qt6_6810`, which could be 6.8.10 or 6.81.0 — is
-   refused as unrecognised rather than read as whichever split happens to fit. The
-   repository layer must not transform a spelling it cannot confirm: a name that does
-   not exist surfaces as "not found", while a wrong reading installs the wrong thing.
-   The acceptance criterion is mechanical: **every captured directory name must
-   re-encode to itself**. (Decided 2026-10-07. The decoder still reads `qt6_6810` as
-   6.81.0; the change that implements this restriction lands separately, and until
-   then this one item is decided and not yet in force.)
+5. **Numeric bounds are part of decoding.** Decoding is not defined solely by token
+   shape. A token's digits often admit more than one structural split — `qt5_5152` is
+   5.15.2 or 5.1.52, `qt6_6810` is 6.81.0 or 6.8.10 — and no rule over the digits
+   separates them; a rule that refused every token with two legal splits would refuse
+   95 of the corpus's four-digit names. Candidate versions are therefore validated
+   against per-major numeric bounds derived from the repository corpus: a candidate
+   whose minor component exceeds the observed range for that major is rejected.
+
+   The bounds are domain constraints, not an exhaustive version table.
+   `maxMinor` records that Qt 6 spells minors up to 12 — a fact about the directory
+   names the repositories publish, not a claim that 6.12.0 exists. The patch is not
+   bounded: a patch is a plain count with no competing reading, so `qt6_695` is 6.9.5.
+
+   The consequence is deliberate, and it is the reason for the rule. The current
+   repository encoding domain does not promise automatic compatibility with a minor
+   that has not been observed: `qt6_6130` is refused while Qt 6 is bounded at 12, and
+   a release with a new minor needs the bound widened before its directory can be
+   read. Without this, `qt6_6810` would mean 6.81.0 today and 6.8.10 the day that
+   release exists — one name decoding to two versions, which is the worse failure.
+
+   The acceptance criterion stays mechanical: **every captured directory name must
+   re-encode to itself**.
 
 6. **The encoder returns one segment and no path.** `EncodeVersionDirectory` answers
    "how is this version spelled"; where that segment sits in the repository is
@@ -89,10 +102,16 @@ corpus page, so this record does not have to be reopened when the sample grows.
 - Callers compose a path from discovered segments plus host and target; they never
   assemble a version's spelling themselves. ADR-001's "the layout spells a version
   back into a path" is amended to "into a directory segment" to match decision 6.
-- Names no repository uses are refused once decision 5 is in force, so a new
-  upstream spelling arrives as a visible failure rather than as a plausible-looking
-  wrong version. Widening the accepted shapes is then a corpus change: add the name,
-  and the tests say what it breaks.
+- A name the encoding domain does not cover is refused rather than read, so a new
+  upstream spelling arrives as a visible failure instead of a plausible-looking wrong
+  version. Widening it is then a corpus change: add the name, raise the bound, and
+  the tests say what else moves.
+- The reference tool reads `qt6_6810` as 6.81.0; this build refuses it. That is a
+  deliberate difference and gets its row in `docs/compatibility.md`.
+- The bound is a constant, so it can go stale in the other direction too: a live
+  directory whose minor is above it is a release to notice, not merely a name to
+  refuse. A monitoring probe over the live listings — flag a directory the decoder
+  rejects — is how that gets noticed, and stays a follow-up.
 
 ## Alternatives considered
 
@@ -108,6 +127,9 @@ corpus page, so this record does not have to be reopened when the sample grows.
   which exists nowhere, and cannot produce `qt5_53_src_doc_examples` or any preview
   at all.
 - **A permissive decoder, choosing the reading that fits.** Rejected: `qt6_6810`
-  would decode as 6.81.0, a version that cannot exist in the 6.8 line, and the
-  mistake would surface as a failed download of the wrong thing rather than as a
-  name that was not recognised.
+  would decode as 6.81.0 today and as 6.8.10 the day that release exists, so one
+  directory name would mean two versions over time.
+- **Refusing every token with two legal splits.** Rejected by the corpus: `qt5_5152`
+  and `qt6_6110` are ambiguous in exactly the same way as `qt6_6810`, so the rule
+  would refuse 95 of the 269 captured names. Structure cannot decide this; a numeric
+  bound can.
