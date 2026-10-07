@@ -25,6 +25,20 @@ It shows:
 The counts, the method and the live-page checks behind those statements live in the
 corpus page, so this record does not have to be reopened when the sample grows.
 
+A directory name is an index, not a version. For `qt6_6110` the truth is in the
+`Updates.xml` beside it, whose `<Version>` reads `6.11.0-0-202603180535`; what the
+name does is identify a path. Upstream publishes no rule for reading it back, and
+the reference tool — which does read it back, positionally: one digit of major, two
+of minor, the rest patch, so `qt6_6810` is 6.81.0 — documents that reading as an
+assumption: "As of May 2021, the version strings at
+https://download.qt.io/online/qtsdkrepository conform to this pattern; they are not
+guaranteed to do so in the future."
+
+So the upstream rule is not a version specification this project can lean on, and
+the identifiers upstream leaves ambiguous are ours to settle or to refuse. Both the
+measurement behind these statements and what the reference tool does with the rest
+of the layout are in the corpus page.
+
 ## Decision
 
 1. **One encoder, in the repository-facing package, symmetric with the decoder.**
@@ -55,25 +69,27 @@ corpus page, so this record does not have to be reopened when the sample grows.
    encoding fails. The guarantee is one-way: names the encoder produces always decode
    back.
 
-5. **Numeric bounds are part of decoding.** Decoding is not defined solely by token
-   shape. A token's digits often admit more than one structural split — `qt5_5152` is
-   5.15.2 or 5.1.52, `qt6_6810` is 6.81.0 or 6.8.10 — and no rule over the digits
-   separates them; a rule that refused every token with two legal splits would refuse
-   95 of the corpus's four-digit names. Candidate versions are therefore validated
-   against per-major numeric bounds derived from the repository corpus: a candidate
-   whose minor component exceeds the observed range for that major is rejected.
+5. **A repository-derived minor bound settles an ambiguous identifier.** Reading a
+   name is best-effort: it does not accept every reading a token could structurally
+   be. A token's digits often admit more than one split — `qt5_5152` is 5.15.2 or
+   5.1.52, `qt6_6810` is 6.81.0 or 6.8.10 — and no rule over the digits separates
+   them; a rule that refused every token with two legal splits would refuse 95 of the
+   corpus's four-digit names. A candidate is therefore checked against a per-major
+   bound derived from the repository corpus: a reading whose minor is above the
+   highest minor the repositories spell for that major is refused.
 
-   The bounds are domain constraints, not an exhaustive version table.
-   `maxMinor` records that Qt 6 spells minors up to 12 — a fact about the directory
-   names the repositories publish, not a claim that 6.12.0 exists. The patch is not
-   bounded: a patch is a plain count with no competing reading, so `qt6_695` is 6.9.5.
+   The bound guards discovery. It is neither a version ceiling nor an upstream format
+   rule — nothing in the layout requires it and the reference tool has no equivalent —
+   so it is maintained here and nowhere else. `maxMinor` records that Qt 6 spells
+   minors up to 12: a fact about the directory names the repositories publish, not a
+   claim about which releases exist or ever will. The patch is not bounded, because a
+   patch is a plain count with no competing reading, so `qt6_695` is 6.9.5.
 
-   The consequence is deliberate, and it is the reason for the rule. The current
-   repository encoding domain does not promise automatic compatibility with a minor
-   that has not been observed: `qt6_6130` is refused while Qt 6 is bounded at 12, and
-   a release with a new minor needs the bound widened before its directory can be
-   read. Without this, `qt6_6810` would mean 6.81.0 today and 6.8.10 the day that
-   release exists — one name decoding to two versions, which is the worse failure.
+   The consequence is deliberate, and it is the reason for the rule: the minor domain
+   is a snapshot, so `qt6_6130` is refused while Qt 6 is bounded at 12, and a release
+   with a new minor needs the bound widened — visibly — before its directory can be
+   read. Without the rule, `qt6_6810` would mean 6.81.0 today and 6.8.10 the day that
+   release exists, so one name would answer two questions.
 
    The acceptance criterion stays mechanical: **every captured directory name must
    re-encode to itself**.
@@ -112,6 +128,17 @@ corpus page, so this record does not have to be reopened when the sample grows.
   directory whose minor is above it is a release to notice, not merely a name to
   refuse. A monitoring probe over the live listings — flag a directory the decoder
   rejects — is how that gets noticed, and stays a follow-up.
+- Disambiguating from the metadata instead of from a bound is the way out of that
+  upkeep, and is deliberately not taken here. Every `Updates.xml` carries the
+  authoritative `<Version>`, so a candidate can be confirmed rather than trusted —
+  but confirming every candidate while listing would turn a local parse into a
+  crawl of the repository. It belongs behind an explicit request: a resolution step
+  with a heuristic half and an authoritative half, the way a name server has one.
+- The encoder is not the decoder read backwards, and is not defined by it. It
+  generates the path a request is made from, by this project's rules; decoding its
+  own output is a check on those rules, not the source of them.
+  `Parse(Encode(v)) == v` is a property worth having, not the specification — and
+  upstream offers no such guarantee for its own spelling either.
 
 ## Alternatives considered
 
