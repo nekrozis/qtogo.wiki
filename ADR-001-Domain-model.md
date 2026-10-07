@@ -143,11 +143,11 @@ HTTP or the filesystem. Producers depend on it, never the reverse. That is what
 keeps Qt's repository layout — an external protocol that changes — from shaping
 the domain types.
 
-The layout layer sits between the model and the repository: it decodes a
-directory token into a `Version` (`ParseVersionDirectory`) and is the only place
-that spells a version back into a path. `Version` itself never learns the `qt6_`
-prefix, because tomorrow a different repository spells versions differently and
-the domain type must not carry that.
+The repository-facing layer owns the layout rules: it decodes a directory token
+into a `Version` (`ParseVersionDirectory`) and is the only place that spells a
+version back into a path. `Version` itself never learns the `qt6_` prefix, because
+tomorrow a different repository spells versions differently and the domain type
+must not carry that.
 
 ## Consequences
 
