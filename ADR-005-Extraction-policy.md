@@ -1,6 +1,6 @@
 # ADR-005: Extracting an archive into a destination directory
 
-**Status:** Proposed (2026-10-07).
+**Status:** Accepted (2026-10-07).
 
 ## Context
 
