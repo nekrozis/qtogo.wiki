@@ -29,7 +29,3 @@ These are not settled yet, and the code that depends on them waits for a record:
 
 - the archive cache: key, location and prune semantics;
 - the official installer interfaces and where credentials come from.
-
-The CLI command tree and its parser were settled while the front end was written
-— a standard-library tree, parsing kept replaceable — so they are no longer open;
-a record is still owed for that decision.
