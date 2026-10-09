@@ -61,9 +61,16 @@
    | --- | --- | --- |
    | `bin/qt.conf` | create, `[Paths]\nPrefix=..` | every covered desktop target |
    | `mkspecs/qconfig.pri` | `QT_EDITION =…` → `OpenSource`, `QT_LICHECK =…` → empty | when the file is there |
-   | `lib/pkgconfig/*.pc` | `prefix=…` → `prefix=${pcfiledir}/../..` (and mac's `-F…`) | when present |
-   | `lib/*.prl` | the build prefix → `$$[QT_INSTALL_LIBS]` | when present |
+   | `lib/pkgconfig/*.pc` | `prefix=…` → `prefix=${pcfiledir}/../..`, and mac's `-F…` → `${pcfiledir}/..` | when present |
+   | `lib/*.prl` | the build prefix's **lib directory** → `$$[QT_INSTALL_LIBS]` | when present |
    | `lib/*.la` | **delete the file** | when present |
+
+   The `.prl` sentinel is the lib directory rather than the prefix alone, because
+   `$$[QT_INSTALL_LIBS]` is itself `<prefix>/lib`: substituting the bare prefix
+   would leave the path's own `/lib` behind and write a doubled one. The macOS and
+   Windows prefixes share a tail, so the longer Windows forms are matched first —
+   otherwise the macOS path would match inside a Windows one and truncate its drive
+   letter.
 
    The last row is a deliberate departure from the reference tool, which rewrites
    `.la` instead: it is the one downstream file with no relative form (its anchor is
@@ -102,6 +109,10 @@
 
 ## Consequences
 
+- A relocation failure that is a filesystem problem — a permission, a full disk —
+  is a filesystem outcome (exit 6), not "this target is unsupported" (exit 7). The
+  two are kept apart because a script that reads "unsupported" would not retry, and
+  a transient filesystem error deserves a retry.
 - Adding coverage is a policy in the table plus its `Capability`; the selector and
   the pre-download check need no change. `LegacyQt5` (binary slot) and `CrossTarget`
   (extra primitives) are policies that exist now to refuse, and grow a `Relocate`
