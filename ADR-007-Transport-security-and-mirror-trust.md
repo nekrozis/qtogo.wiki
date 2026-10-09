@@ -92,7 +92,9 @@ follows from that, and it is why no allowlist of mirrors is kept.
    endpoint, so a redirect there is a failure rather than a mirror handing back the
    expected value. A private `--base` still prefers the official digest; where the
    official endpoint cannot answer for a private path, the digest the base itself
-   publishes is used only under `--trust-base-checksum`.
+   publishes is used only under `--trust-base-checksum`. **The same rule covers that
+   fallback**: once a base's own digest is trusted it is the root of trust, so its
+   digest request answers to the identical no-cross-host rule.
 
 4. **The algorithm is SHA-256; SHA-1 is the exception, not the fallback.** The expected
    value is the official `<archive>.sha256`. An object for which the official endpoint
@@ -145,6 +147,11 @@ follows from that, and it is why no allowlist of mirrors is kept.
   `--trust-base-checksum` exists for a private base the official endpoint does not know.
 - `model.Archive` names SHA-1, because SHA-1 is what the metadata declares. The stronger
   digest is a transport fact rather than a repository fact — the honest split.
+- **A listing or an `Updates.xml` is not checksum-verified**: the digest proves an
+  archive's bytes, not the metadata's. A mirror can therefore serve misleading metadata —
+  a hidden version, a wrong package list — but it cannot make unverified bytes land,
+  because every archive is checked against the digest the official endpoint published.
+  Metadata integrity is outside this decision.
 - A Qt release that publishes only SHA-1 forces `--allow-weak-checksum`; the warning says
   which object and why.
 - `--base` being repeatable, where the reference tool's is single-valued, is a strict
