@@ -75,8 +75,10 @@ accident:
 ## Consequences
 
 - Contributing needs Go and (for the C side) zig, on any platform, through one command
-  documented in one place. The driver is ordinary code: it is linted, tested, and
-  fails with the exit status of the tool it ran.
+  documented in one place. The driver is ordinary code: it is linted, tested, and exits
+  with the status of the tool it ran — when the driver is the process that runs. Invoked
+  as `go run ./bootstrap`, which is how the README shows it, `go run` reports its own
+  status instead, so a caller that needs the exact code builds the driver first.
 - The Linux floor is a constant to keep: when Debian's oldoldstable moves, the floor
   moves with it. Today it is inert — no cgo object references a libc symbol, so the
   binary is static — and the check that reads the binary's glibc requirement is what
