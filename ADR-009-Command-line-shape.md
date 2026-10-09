@@ -15,6 +15,10 @@
   third-party framework — Cobra and the like — or hold to the standard library,
   and it was answered standard library (plan §9 D2): the tree-as-data plus a
   parser/dispatcher split is small, and it keeps the front end dependency-free.
+- **Amended 2026-10-09.** The first cut of `list-qt` had made host and target
+  options. With the second business command arriving, decision 7 fixed the family
+  shape — identity positional, modifiers as options — and moved `list-qt` back onto
+  the form the plan's §11 already wrote.
 
 ## Decision
 
@@ -29,8 +33,8 @@
    command, never a stub that fails later. Help is generated from the same tree,
    so it cannot advertise a verb the build does not have.
 
-3. **An option may take a value, written either way.** `--host windows` and
-   `--host=windows` are the same; a flag that takes no value refuses `=value`
+3. **An option may take a value, written either way.** `--modules qtcharts` and
+   `--modules=qtcharts` are the same; a flag that takes no value refuses `=value`
    (`usage.unexpected_value`); a value-taking option whose value is missing or is
    itself an option token is `usage.missing_argument`. A repeated value-taking
    option keeps every value in order, which is how an ordered list is written on a
@@ -55,6 +59,29 @@
    ADR-001 section 1's rule — a marshalled version carries the raw string — stays as
    it is, for a document that does carry a version as its source representation.
 
+7. **Identity is positional; modifiers are options.** What a command acts on is
+   written positionally, and how it behaves is written as options:
+   `list-qt <host> <target>`, `plan install-qt <host> <target> <version> [arch]`.
+   A leaf declares its positional arguments in the tree — name, summary, and whether
+   the argument is optional — and only trailing arguments may be optional. Too few
+   is `usage.missing_argument`, too many is `usage.unexpected_argument`, and `--`
+   still ends option parsing, so a positional value may begin with a dash. Help
+   renders the same declarations, so the usage line and the arity check cannot
+   drift.
+
+   This is the shape the plan's own §11 wrote, and the reference tool's: identity
+   positional, behaviour as flags (`git`, `docker`, `apt` read the same way). The
+   first cut of `list-qt` made host and target options instead; that was an
+   unrecorded deviation from §11, and it is corrected here rather than carried
+   forward, because a second spelling for the same idea would spread to every
+   command that follows.
+
+8. **An option keeps the reference tool's spelling where it has one.** An option
+   that names the install directory is `-O/--outputdir`, not `--output`, so a script
+   written against the reference tool does not have to learn a second name for the
+   same idea. Identity is positional (7); a modifier that already has a name in the
+   tool this project is compatible with takes that name.
+
 ## Consequences
 
 - Adding a command is a node in the tree, a case in the dispatcher, a renderer and
@@ -67,6 +94,9 @@
 - Two option syntaxes (`--name value`, `--name=value`) and a rule that a value
   cannot be another option token are conventions this record fixes; a later change
   to them is a change to this decision, not a detail.
+- A command's positional arguments are declared in the same node that names its
+  options, so what a command accepts, and in what order, is data the parser, the
+  arity check and the help all read — the same reason the option set is data.
 
 ## Alternatives considered
 
