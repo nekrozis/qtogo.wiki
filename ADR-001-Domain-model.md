@@ -119,8 +119,13 @@ func (s VersionSpec) Matches(v Version) bool
 | `Target` | `Host`, `Kind`, `Version`, `Arch`, `Extension` | now |
 | `RepositoryRef` | `BaseURL`, `Path` | now |
 | `Package` | `Name`, `Version`, `Dependencies`, `Downloadables` | now |
-| `Archive` | `Name`, `URL`, `SHA1`, `Size`, `InstallPath` | now |
+| `Archive` | `Name`, `URL`, `SHA256`, `Size`, `InstallPath` | now |
 | `InstallRequest`, `InstallPlan`, `Result` | request, plan, outcome | with the planner |
+
+**Amended 2026-10-09 (ADR-010).** `Archive` carries `SHA1`, not `SHA256` — the
+digest the metadata declares, with the verified SHA-256 being the transport's
+(ADR-007 decision 7). `InstallPath` is the Extract destination or the root, never a
+derived path (ADR-010 decision 3).
 
 - `Target.Kind` rather than `Target.Target`, so the field is not named after its
   own type.
@@ -129,15 +134,14 @@ func (s VersionSpec) Matches(v Version) bool
   structure the repository does not guarantee; whoever knows the version
   validates it.
 - `Archive.Name` is the archive file name from the metadata, `URL` is what it
-  resolves to, and `InstallPath` is where its contents land.
-- `Archive.SHA1` is the digest the metadata declares, carried so a report can say
-  what the repository claimed; the digest integrity is checked against is the
-  transport's own SHA-256, read from the sidecar beside the archive (ADR-007). The
-  two are different things, which is why the field is named for its algorithm.
-- **JSON tags are frozen** — the field names in a `--json` document are an
-  automation contract — and were amended once, by ADR-007, before any such
-  document was emitted (`Archive.SHA256` named an algorithm the metadata never
-  carries).
+  resolves to, and `InstallPath` is where its contents land. **`InstallPath` is
+  either the destination the metadata's Extract operation states or the install
+  root — there is no derived, conventional value.** A package without an Extract
+  operation extracts at the root, because its archive carries the version and
+  architecture inside itself (ADR-010 decision 3 corrects an earlier reading that
+  derived `<version>/<arch>`).
+- **JSON tags are frozen**: the field names in a `--json` document are an
+  automation contract.
 - These are data. Behaviour that needs a repository — resolving a spec against
   what exists, parsing XML, walking directories — belongs to the layers that talk
   to the repository, not here.
