@@ -17,6 +17,7 @@ evidence.
 | [[ADR-005-Extraction-policy]] | Extracting an archive into a destination directory | Accepted |
 | [[ADR-006-Build-strategy]] | Building and testing | Accepted |
 | [[ADR-007-Transport-security-and-mirror-trust]] | Transport security and mirror trust | Accepted |
+| [[ADR-008-Finding-a-version-in-the-repository]] | Finding a version in the repository | Accepted |
 
 A record states the decision and the reasoning behind it; the code and the pull
 requests that implement it link back here rather than repeating the argument.
