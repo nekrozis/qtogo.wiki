@@ -1,6 +1,6 @@
 # ADR-010: Planning an installation
 
-**Status:** Proposed (2026-10-09).
+**Status:** Accepted (2026-10-09).
 
 ## Context
 
