@@ -33,7 +33,15 @@ accident:
 
 3. **zig compiles the C on every platform.** One toolchain decides what the C sources
    are built with, instead of each host's own idea of it, and it is one binary rather
-   than one installation per platform.
+   than one installation per platform. `build -cc <compiler>` names another one, which
+   is what a Linux distribution packaging qtogo needs: the platform rules — the glibc
+   target of decision 4 above all — describe zig and are skipped for a compiler this
+   project did not choose. What it publishes stays what zig built.
+
+   The C is compiled at `-O2 -g`, which is cgo's own default (`DefaultCFlags`), so no
+   flag of ours sets it; the release linker's `-s -w` then discards the debug info, and
+   a shipped binary carries no `.debug_*` section at all. The `-g` costs compile time
+   and nothing else.
 
 4. **On Linux the glibc to build against is named: 2.31.** That is Debian
    oldoldstable, while Debian 13 is stable, so nothing the binary needs may be newer
