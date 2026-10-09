@@ -39,6 +39,13 @@
    runs. **No policy matching is `relocate.unsupported_target`, exit 7** — never a
    silent pass. The failure names the matrix the policies cover.
 
+   A relocation that fails mid-way for a filesystem reason — a permission, a full
+   disk — is a different outcome and a different code, `relocate.failed`, at exit 6.
+   The prefix and the number need not agree (ADR-002: `usage.insecure_scheme` is a
+   `usage.` code that exits 8): the phase names where the failure came from and the
+   exit code says what a caller should do, and a transient write error is worth a
+   retry while an unsupported target is not.
+
 2. **The capability check runs before anything is downloaded.** `plan` and `install`
    ask the selector whether the request is covered, and an uncovered one
    (`<5.14` desktop, or a cross target that has no policy yet) fails then — no
