@@ -1,0 +1,76 @@
+# ADR-009: The command line's shape and its parser
+
+**Status:** Proposed (2026-10-09).
+
+## Context
+
+- The front end was written before this record: the command tree is data in
+  `internal/cli/command.go`, the grammar lives in `parse.go` and `options.go`, the
+  dispatcher in `run.go`, and rendering in `render.go`. The shape was chosen as it
+  was built, and the plan has carried "a record is still owed for that decision"
+  since. It is owed now because `list-qt` is the first business command and every
+  later one — `plan`, `install`, `cache` — will sit on this parser.
+- The reference tool builds its command line with `argparse`, re-deriving the
+  grammar in each subcommand. The plan's D2 question was whether to take a
+  third-party framework — Cobra and the like — or hold to the standard library,
+  and it was answered standard library (plan §9 D2): the tree-as-data plus a
+  parser/dispatcher split is small, and it keeps the front end dependency-free.
+
+## Decision
+
+1. **The standard library, and no CLI framework.** The grammar is a few hundred
+   lines that the project can read and test directly. A framework would own the
+   command shape, the help text and the error wording, which are three of this
+   project's contracts — ADR-002's exit codes and JSON envelope, the generated
+   help, and the compatibility rows a divergence needs.
+
+2. **The command tree is data, and it is the whole vocabulary.** `commandTree` in
+   `command.go` names every business verb; a word that is not in it is an unknown
+   command, never a stub that fails later. Help is generated from the same tree,
+   so it cannot advertise a verb the build does not have.
+
+3. **An option may take a value, written either way.** `--host windows` and
+   `--host=windows` are the same; a flag that takes no value refuses `=value`
+   (`usage.unexpected_value`); a value-taking option whose value is missing or is
+   itself an option token is `usage.missing_argument`. A repeated value-taking
+   option keeps every value in order, which is how an ordered list is written on a
+   command line (`--base` first, then its mirrors).
+
+4. **Business commands run through a seam.** A command asks the `Services`
+   interface for a result and renders it; the front end never reaches past it into
+   `discovery`, `transport` or `repository`. That is what lets a command be tested
+   with neither a process nor a network, and it is what keeps the *order* of the
+   repository layers in `internal/service` rather than in a command.
+
+5. **The output and failure contracts are unchanged from ADR-002.** Payloads go to
+   stdout, diagnostics to stderr, `--json` is the machine shape, and the exit code
+   is classified in one place. A command does not invent a code; it returns the
+   failure it was given.
+
+## Consequences
+
+- Adding a command is a node in the tree, a case in the dispatcher, a renderer and
+  a service method — four small edits in one place each, and the shape says where.
+- The parser is replaceable by construction: the grammar is confined to
+  `parse.go`/`options.go`, so a future change to how a line is read does not reach
+  the commands.
+- The front end costs no dependency, and its help text cannot drift from the
+  vocabulary because both come from the tree.
+- Two option syntaxes (`--name value`, `--name=value`) and a rule that a value
+  cannot be another option token are conventions this record fixes; a later change
+  to them is a change to this decision, not a detail.
+
+## Alternatives considered
+
+- **A framework (Cobra, urfave/cli).** Rejected: it would own the command shape,
+  the help text and the error wording, all of which are contracts here, and it adds
+  a dependency for a grammar small enough to test directly.
+- **The `flag` package.** Rejected: it models one command's flags, not a tree of
+  verbs, so subcommands and inherited options would be hand-built around it
+  anyway.
+- **Parsing inside each command.** Rejected: the grammar would be scattered, and
+  "is this a usage error or a failure" would be decided in as many places as there
+  are commands.
+- **Reaching into the layers directly from a command.** Rejected: a command would
+  then know the repository walk, could not be tested without a network, and would
+  duplicate the order `internal/service` keeps in one place.
