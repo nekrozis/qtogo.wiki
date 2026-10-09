@@ -119,7 +119,7 @@ func (s VersionSpec) Matches(v Version) bool
 | `Target` | `Host`, `Kind`, `Version`, `Arch`, `Extension` | now |
 | `RepositoryRef` | `BaseURL`, `Path` | now |
 | `Package` | `Name`, `Version`, `Dependencies`, `Downloadables` | now |
-| `Archive` | `Name`, `URL`, `SHA256`, `Size`, `InstallPath` | now |
+| `Archive` | `Name`, `URL`, `SHA1`, `Size`, `InstallPath` | now |
 | `InstallRequest`, `InstallPlan`, `Result` | request, plan, outcome | with the planner |
 
 - `Target.Kind` rather than `Target.Target`, so the field is not named after its
@@ -130,8 +130,14 @@ func (s VersionSpec) Matches(v Version) bool
   validates it.
 - `Archive.Name` is the archive file name from the metadata, `URL` is what it
   resolves to, and `InstallPath` is where its contents land.
-- **JSON tags are frozen**: the field names in a `--json` document are an
-  automation contract.
+- `Archive.SHA1` is the digest the metadata declares, carried so a report can say
+  what the repository claimed; the digest integrity is checked against is the
+  transport's own SHA-256, read from the sidecar beside the archive (ADR-007). The
+  two are different things, which is why the field is named for its algorithm.
+- **JSON tags are frozen** — the field names in a `--json` document are an
+  automation contract — and were amended once, by ADR-007, before any such
+  document was emitted (`Archive.SHA256` named an algorithm the metadata never
+  carries).
 - These are data. Behaviour that needs a repository — resolving a spec against
   what exists, parsing XML, walking directories — belongs to the layers that talk
   to the repository, not here.

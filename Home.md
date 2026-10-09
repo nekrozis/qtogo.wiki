@@ -16,6 +16,7 @@ evidence.
 | [[ADR-004-Version-directory-encoding]] | Encoding a version into a directory name | Accepted |
 | [[ADR-005-Extraction-policy]] | Extracting an archive into a destination directory | Accepted |
 | [[ADR-006-Build-strategy]] | Building and testing | Accepted |
+| [[ADR-007-Transport-security-and-mirror-trust]] | Transport security and mirror trust | Proposed |
 
 A record states the decision and the reasoning behind it; the code and the pull
 requests that implement it link back here rather than repeating the argument.
@@ -25,7 +26,6 @@ requests that implement it link back here rather than repeating the argument.
 These are not settled yet, and the code that depends on them waits for a record:
 
 - the archive cache: key, location and prune semantics;
-- transport security and mirror trust;
 - the official installer interfaces and where credentials come from.
 
 The CLI command tree and its parser were settled while the front end was written
