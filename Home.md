@@ -15,7 +15,7 @@ evidence.
 | [[ADR-003-Offline-fixtures]] | Offline fixtures | Accepted |
 | [[ADR-004-Version-directory-encoding]] | Encoding a version into a directory name | Accepted |
 | [[ADR-005-Extraction-policy]] | Extracting an archive into a destination directory | Accepted |
-| [[ADR-006-Build-strategy]] | Building and testing | Proposed |
+| [[ADR-006-Build-strategy]] | Building and testing | Accepted |
 
 A record states the decision and the reasoning behind it; the code and the pull
 requests that implement it link back here rather than repeating the argument.

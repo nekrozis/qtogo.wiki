@@ -1,6 +1,6 @@
 # ADR-006: Building and testing
 
-**Status:** Proposed (2026-10-07).
+**Status:** Accepted (2026-10-07).
 
 ## Context
 
