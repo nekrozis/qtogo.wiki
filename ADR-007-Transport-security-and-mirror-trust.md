@@ -1,6 +1,6 @@
 # ADR-007: Transport security and mirror trust
 
-**Status:** Proposed (2026-10-09).
+**Status:** Accepted (2026-10-09).
 
 ## Context
 
