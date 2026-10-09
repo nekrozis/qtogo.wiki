@@ -18,7 +18,7 @@ evidence.
 | [[ADR-006-Build-strategy]] | Building and testing | Accepted |
 | [[ADR-007-Transport-security-and-mirror-trust]] | Transport security and mirror trust | Accepted |
 | [[ADR-008-Finding-a-version-in-the-repository]] | Finding a version in the repository | Accepted |
-| [[ADR-009-Command-line-shape]] | The command line's shape and its parser | Proposed |
+| [[ADR-009-Command-line-shape]] | The command line's shape and its parser | Accepted |
 
 A record states the decision and the reasoning behind it; the code and the pull
 requests that implement it link back here rather than repeating the argument.

@@ -1,6 +1,6 @@
 # ADR-009: The command line's shape and its parser
 
-**Status:** Proposed (2026-10-09).
+**Status:** Accepted (2026-10-09).
 
 ## Context
 
