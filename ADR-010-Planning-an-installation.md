@@ -79,8 +79,16 @@
    not offer, a base package the metadata does not carry, and a requested module
    with no matching package are all exit 3: the user asked for something the
    repository does not have. An architecture that was left out and cannot be
-   narrowed to one is the same, with a suggestion to name it. Nothing is guessed:
-   a component that is not there is an error, not a smaller plan.
+   narrowed to one is the same, and carries a suggestion to name it. Nothing is
+   guessed: a component that is not there is an error, not a smaller plan.
+
+6. **A module form joins the list only with a captured sample.** The candidate names
+   a module can take are the reference tool's minus the ones no sample shows — the
+   Qt 6.8+ spellings and the bare `qt.<token>.<module>.<arch>` form. The
+   consequence is that a module the reference tool resolves can be refused here,
+   which is an open difference rather than a hidden one: it closes by adding the
+   form with a fixture (ADR-003's rule). The `all` module keyword is likewise out
+   until the module listing a target offers lands, since it needs that rule.
 
 ## Consequences
 
