@@ -47,6 +47,14 @@
    is classified in one place. A command does not invent a code; it returns the
    failure it was given.
 
+6. **A listing shows version numbers; the version DTO's JSON is unchanged.** A
+   `list-qt` document carries versions as numbers (`"5.15.2"`, what a user writes in
+   a request), not as the repository's raw tokens (`"5152"`). That is why the
+   payload is built from `Dotted()` rather than by marshalling `model.Version`: a
+   listing is a request-shaped report, not a carrier of the repository's spelling.
+   ADR-001 section 1's rule — a marshalled version carries the raw string — stays as
+   it is, for a document that does carry a version as its source representation.
+
 ## Consequences
 
 - Adding a command is a node in the tree, a case in the dispatcher, a renderer and
