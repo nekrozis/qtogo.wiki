@@ -20,7 +20,7 @@ evidence.
 | [[ADR-008-Finding-a-version-in-the-repository]] | Finding a version in the repository | Accepted |
 | [[ADR-009-Command-line-shape]] | The command line's shape and its parser | Accepted |
 | [[ADR-010-Planning-an-installation]] | Planning an installation | Accepted |
-| [[ADR-011-Relocating-an-installation]] | Relocating an installation, and installing it | Proposed |
+| [[ADR-011-Relocating-an-installation]] | Relocating an installation, and installing it | Accepted |
 
 A record states the decision and the reasoning behind it; the code and the pull
 requests that implement it link back here rather than repeating the argument.

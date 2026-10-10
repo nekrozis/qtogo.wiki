@@ -1,6 +1,6 @@
 # ADR-011: Relocating an installation, and installing it
 
-**Status:** Proposed (2026-10-09).
+**Status:** Accepted (2026-10-10).
 
 ## Context
 
