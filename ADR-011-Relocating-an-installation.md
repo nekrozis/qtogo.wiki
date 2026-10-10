@@ -59,6 +59,20 @@
    gets, since both are "reached the right place, and this build cannot relocate it
    yet".
 
+   **The archive carries the tree's own layout, and the tool finds it rather than
+   designing it.** `--outputdir` is the base directory — it may already exist, and
+   it is not something this build replaces. Every archive a Qt package declares
+   nests `<version>/<arch>/` inside itself, and the metadata's `Extract` argument,
+   where it is present, names the same path. So there is no `<version>/<arch>` for
+   the tool to invent at the base, and it does not: it extracts each archive at the
+   base, then locates the tree by the marker every Qt tree carries — `qmake` under
+   `bin/` — within a bounded depth. Relocation runs on that tree, and only the tree
+   is published, at the same relative path inside the base. Which unit is new, and
+   which `--overwrite` replaces, is therefore the **tree**, not the base. Getting
+   this wrong is not cosmetic: nesting the tree one level too deep, or relocating
+   the base instead of the tree, both produce a tree that looks installed and does
+   not run.
+
 4. **The primitives are text, they are idempotent, and they never record the install
    path.** For a covered target the policy writes and corrects only files where the
    pattern is present, and running it twice changes nothing the second time. What it
@@ -116,6 +130,19 @@
 
 ## Consequences
 
+- **Staging, downloading and extraction all happen on the destination's volume.**
+  The extraction merge is a rename, and a rename only works within one volume, so
+  the working directories live under the staging tree rather than in the OS
+  temporary directory. An install onto a second drive — an ordinary `-O D:\Qt` —
+  would otherwise fail with `EXDEV` after fetching everything.
+- **The solid-block budget has a finite default that clears a real archive.** A Qt
+  6.8.0 desktop package holds a solid block of about 1.5 GiB, so a smaller default
+  refuses a flagship install before decoding anything; the default is above that,
+  and `--memory-budget` moves it either way. The bound exists so a malformed archive
+  cannot exhaust the machine, not to be the first thing a user meets.
+- **`plan` and a dry run run the capability check too.** They are the same walk as
+  an install plus that check, so a version this build refuses is refused while
+  planning rather than shown as a green plan that the install then fails on.
 - A relocation failure that is a filesystem problem — a permission, a full disk —
   is a filesystem outcome (exit 6), not "this target is unsupported" (exit 7). The
   two are kept apart because a script that reads "unsupported" would not retry, and
